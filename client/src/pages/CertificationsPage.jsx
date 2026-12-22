@@ -1,78 +1,78 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { Sparkles, ShieldCheck, ArrowRight, Award } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import Navbar from '../components/Navbar.jsx';
 import Footer from '../components/Footer.jsx';
-import CertificationsSection from '../components/CertificationsSection.jsx';
+import { certificationsData, achievementsData } from '../data/credentialsData.js';
+
+const filters = ['All', 'Certifications', 'Campus life'];
+
+const campusNotes = {
+  'ach-drama-club-chair': 'I led rehearsals and helped the club put on student productions.',
+  'ach-football-runnerup': 'My team finished second in the inter-department football tournament.',
+  'ach-nukkad-natak': 'Our street play placed second at Sabrang.',
+  'ach-hackjklu': 'I took part in JKLU’s annual hackathon with a student team.',
+  'ach-fest-coordinator': 'I volunteered with decor, stage setup, and backstage coordination.',
+  'ach-intercollege-drama': 'I represented JKLU with the university’s drama team.',
+  'ach-muqabala-spardha': 'I took part in cultural, literary, and sports events for my student house.',
+};
 
 export default function CertificationsPage() {
+  const [filter, setFilter] = useState(filters[0]);
+
   return (
-    <div className="min-h-screen bg-[#F5F0E7] dark:bg-[#111317] text-[#252522] dark:text-[#E6E4DE] selection:bg-[#C7A052]/20 selection:text-[#252522] dark:selection:text-white transition-colors duration-500 overflow-x-hidden">
+    <div className="folio">
       <Navbar />
-
-      <main className="pt-28 sm:pt-36">
-        {/* Editorial Page Header */}
-        <section className="relative px-4 sm:px-8 pb-8 max-w-7xl mx-auto">
-          {/* Ambient Lighting */}
-          <div className="pointer-events-none absolute top-0 right-1/4 w-[350px] sm:w-[500px] h-[280px] bg-[#C7A052]/10 dark:bg-[#C7A052]/5 blur-[120px] rounded-full" />
-
-          {/* Breadcrumbs */}
-          <div className="flex items-center gap-2 text-xs font-mono text-[#252522]/60 dark:text-[#E6E4DE]/60 mb-6">
-            <Link to="/" className="hover:text-[#C7A052] transition-colors">Home</Link>
-            <span>/</span>
-            <span className="text-[#C7A052] font-semibold">Certifications</span>
-          </div>
-
-          <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#C7A052]/40 bg-[#FAF7F2] dark:bg-[#191C22] text-xs font-mono text-[#252522] dark:text-[#E6E4DE] mb-4 shadow-xs">
-              <Sparkles className="w-3.5 h-3.5 text-[#C7A052] shrink-0" />
-              <span className="font-semibold uppercase tracking-wider">Verified Credentials</span>
-              <span className="text-[#252522]/30 dark:text-white/30">&bull;</span>
-              <span>Academics &amp; Licensures</span>
+      <main className="folio-shell folio-page">
+        <header className="folio-page__mast">
+          <h1 className="folio-display">Certifications &amp; campus life</h1>
+          <p className="folio-lead">Alongside my degree, I’ve taken courses in Linux, machine learning, and databases. I’ve also spent time on the football pitch and with the university’s Drama Club.</p>
+        </header>
+        <div className="folio-switcher" role="group" aria-label="Filter certifications and campus activities">
+          {filters.map((value) => (
+            <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}>{value}</button>
+          ))}
+        </div>
+        {filter !== 'Campus life' && (
+          <section className="folio-record-group" aria-labelledby="credentials-title">
+            <h2 className="folio-subtitle" id="credentials-title">Courses I’ve taken</h2>
+            <div className="folio-credential-list">
+              {certificationsData.map((item) => (
+                <article className="folio-home-experience__entry folio-credential" key={item.id}>
+                  <div>
+                    <h3>{item.title}</h3>
+                    <small>{item.issuer} · {item.issueDate}</small>
+                  </div>
+                  <div>
+                    <small>{item.typeBadge}{item.creditHours && (' · ' + item.creditHours)}</small>
+                    {item.skills.length > 0 && <p>{item.skills.join(', ')}</p>}
+                    {item.badgeUrl && <a className="folio-text-link" href={item.badgeUrl} target="_blank" rel="noopener noreferrer">{item.verificationLabel} <ArrowUpRight size={16} aria-hidden="true" /></a>}
+                    {item.certificateFile && <a className="folio-text-link" href={item.certificateFile} target="_blank" rel="noopener noreferrer">View certificate <ArrowUpRight size={16} aria-hidden="true" /></a>}
+                  </div>
+                </article>
+              ))}
             </div>
-
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-serif font-bold text-[#252522] dark:text-[#FAF7F2] tracking-tight leading-[1.15]">
-              Certificates &amp; <span className="italic font-normal text-[#C7A052]">Achievements</span>
-            </h1>
-
-            <p className="text-sm sm:text-base lg:text-lg font-sans text-[#252522]/80 dark:text-[#E6E4DE]/80 mt-3 sm:mt-4 leading-relaxed">
-              Curated course certifications in Artificial Intelligence, Deep Learning, and Database Management, alongside verified Red Hat Academy attendance and collegiate honors.
-            </p>
-          </div>
-        </section>
-
-        {/* Interactive Certifications & Honors Section */}
-        <CertificationsSection />
-
-        {/* Bottom CTA */}
-        <section className="py-16 sm:py-20 px-4 sm:px-8 border-t border-[#252522]/10 dark:border-white/10 bg-[#FAF7F2] dark:bg-[#191C22] text-center">
-          <div className="max-w-2xl mx-auto">
-            <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#252522] dark:text-[#FAF7F2] mb-3">
-              Explore Project Implementations
-            </h2>
-            <p className="text-xs sm:text-sm font-sans text-[#252522]/70 dark:text-[#E6E4DE]/70 mb-6 leading-relaxed">
-              View how these machine learning and systems engineering principles translate into practical software applications.
-            </p>
-            <div className="flex flex-wrap items-center justify-center gap-4">
-              <Link
-                to="/projects"
-                className="inline-flex items-center gap-2 px-6 py-3 min-h-[44px] rounded-full bg-[#252522] dark:bg-white text-[#F5F0E7] dark:text-[#111317] text-xs font-mono font-medium hover:bg-[#C7A052] dark:hover:bg-[#C7A052] dark:hover:text-white transition-colors shadow-xs"
-              >
-                <span>Browse Project Portfolio</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-              <Link
-                to="/about"
-                className="inline-flex items-center gap-2 px-6 py-3 min-h-[44px] rounded-full border border-[#252522]/20 dark:border-white/20 text-[#252522] dark:text-[#E6E4DE] text-xs font-mono font-medium hover:border-[#C7A052] hover:text-[#C7A052] transition-colors"
-              >
-                <span>Read Candidate Bio</span>
-              </Link>
+          </section>
+        )}
+        {filter !== 'Certifications' && (
+          <section className="folio-record-group" aria-labelledby="campus-life-title">
+            <h2 className="folio-subtitle" id="campus-life-title">Around campus</h2>
+            <div className="folio-credential-list">
+              {achievementsData.map((item) => (
+                <article className="folio-home-experience__entry folio-credential" key={item.id}>
+                  <div>
+                    <h3>{item.title}</h3>
+                    <small>{item.organization} · {item.date}</small>
+                  </div>
+                  <div>
+                    <p>{campusNotes[item.id]}</p>
+                    {item.verificationUrl && <a className="folio-text-link" href={item.verificationUrl} target="_blank" rel="noopener noreferrer">View record <ArrowUpRight size={16} aria-hidden="true" /></a>}
+                  </div>
+                </article>
+              ))}
             </div>
-          </div>
-        </section>
+          </section>
+        )}
       </main>
-
       <Footer />
     </div>
   );

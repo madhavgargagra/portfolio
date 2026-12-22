@@ -8,6 +8,7 @@ import ProjectDetailPage from './pages/ProjectDetailPage.jsx';
 import CertificationsPage from './pages/CertificationsPage.jsx';
 import ContactPage from './pages/ContactPage.jsx';
 import FoundationPage from './pages/FoundationPage.jsx';
+import './Portfolio.css';
 
 export default function App() {
   return (

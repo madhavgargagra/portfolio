@@ -9,28 +9,20 @@
 
   html {
     scroll-behavior: smooth;
-    background-color: #F5F0E7;
-    overflow-x: hidden;
-    max-width: 100vw;
+    background-color: var(--folio-paper);
+    overflow-x: clip;
   }
 
   html.dark {
     color-scheme: dark;
-    background-color: #111317;
   }
 
   body {
     @apply bg-ivory text-charcoal font-sans antialiased;
-    background-color: #F5F0E7;
-    color: #252522;
-    overflow-x: hidden;
-    max-width: 100vw;
+    background-color: var(--folio-paper);
+    color: var(--folio-ink);
+    overflow-x: clip;
     position: relative;
-  }
-
-  html.dark body {
-    background-color: #111317;
-    color: #E6E4DE;
   }
 
   /* Editorial heading styles */
@@ -93,23 +85,24 @@ html.dark .editorial-surface:hover {
   box-shadow: 0 15px 35px -10px rgba(0, 0, 0, 0.3);
 }
 
-/* Refined custom scrollbar */
+html {
+  scrollbar-color: var(--folio-scroll-thumb) var(--folio-matte);
+  scrollbar-width: thin;
+}
+
 ::-webkit-scrollbar {
   width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #EAE2D5;
+  background: var(--folio-matte);
 }
 ::-webkit-scrollbar-thumb {
-  background: #C7A052;
+  background: var(--folio-scroll-thumb);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #A68239;
-}
-
-html.dark ::-webkit-scrollbar-track {
-  background: #111317;
+  background: var(--folio-scroll-hover);
 }
 
 /* Reduced motion accessibility */

@@ -1,248 +1,211 @@
-import React, { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import {
-  ExternalLink,
-  Sparkles,
-  ArrowRight,
-  Code2,
-  Lock,
-  Cpu,
-  Layers,
-  Activity
-} from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { projectsData } from '../data/projectsData.js';
+import { getScreenshotUrl, projectScreenshots } from '../data/projectMedia.js';
+import './ProjectShowcase.css';
 
-// Dedicated Accessible GitHub SVG Icon
-const GithubIcon = ({ className = 'w-4 h-4' }) => (
-  <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-    <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
-  </svg>
-);
-
-const getProjectIcon = (category) => {
-  switch (category) {
-    case 'Applied AI & Web':
-      return <Cpu className="w-4 h-4 sm:w-5 sm:h-5 text-[#C7A052]" />;
-    case 'Machine Learning':
-      return <Activity className="w-4 h-4 sm:w-5 sm:h-5 text-[#C7A052]" />;
-    case 'Cybersecurity & Enterprise':
-      return <Lock className="w-4 h-4 sm:w-5 sm:h-5 text-[#C7A052]" />;
-    default:
-      return <Layers className="w-4 h-4 sm:w-5 sm:h-5 text-[#C7A052]" />;
-  }
+const stories = {
+  ecosort: {
+    name: 'EcoSort',
+    problem: 'You’re holding a piece of packaging and trying to work out which bin to use. EcoSort lets you take a photo and look up the sorting guidance on the spot.',
+    built: 'I built a scanner that works with a camera or an uploaded photo, plus a sorting game for practising without a bin in front of you.',
+    works: 'I kept image processing in the browser so photos could stay on the device. MobileNet v2 runs through TensorFlow.js, and a service worker supports offline use.',
+    screenshots: projectScreenshots.ecosort,
+  },
+  'lung-cancer-prediction': {
+    name: 'Lung Cancer Prediction',
+    problem: 'For this coursework, I wanted to see how different models handled the same set of inputs, including what changed when I adjusted a risk factor.',
+    built: 'I put a Flask interface over the models so someone could change sample inputs and compare the outputs without opening a notebook.',
+    works: 'I evaluated XGBoost, SVM, KNN, and logistic regression on structured data. The interface exposes the outputs and feature-importance visuals for exploration.',
+    screenshots: projectScreenshots['lung-cancer-prediction'],
+  },
+  'insider-threat-detection': {
+    name: 'Insider Threat Detection',
+    problem: 'Security teams work through large volumes of activity logs. Repeated low-priority alerts make potentially unusual behavior harder to spot.',
+    built: 'During my internship, I worked on a scoring pipeline and dashboards that gave analysts, investigators, leads, and administrators different views of the same alerts.',
+    works: 'A weighted five-factor score and an Isolation Forest help rank unusual activity. A FastAPI service delivers results to a Next.js dashboard with role-based access.',
+  },
+  'festival-event-management': {
+    name: 'Festival & Event Management',
+    problem: 'Festival organizers need to keep venues, events, and administrative roles in sync as schedules and responsibilities change.',
+    built: 'My coursework team built a React app where attendees could browse events and organizers could update the records they were responsible for.',
+    works: 'React talks to an Express API. Sequelize maps event records to MySQL tables, where foreign keys enforce relationships between records.',
+  },
 };
 
-export default function ProjectShowcase() {
-  const [activeCategory, setActiveCategory] = useState('All');
+const projects = projectsData.filter(({ slug }) => slug in stories);
+const firstDemoSlug = projects.find(({ slug }) => stories[slug].screenshots)?.slug;
+const chapters = [['The problem', 'problem'], ['What I built', 'built'], ['How it works', 'works']];
 
-  const categories = ['All', 'Applied AI & Web', 'Machine Learning', 'Cybersecurity & Enterprise', 'Full-Stack Systems'];
-
-  const filteredProjects = activeCategory === 'All'
-    ? projectsData
-    : projectsData.filter((p) => p.category === activeCategory);
+function DemoScreen({ screenshot, className = '', active = true, index }) {
+  const url = getScreenshotUrl(screenshot.file);
 
   return (
-    <section
-      id="showcase"
-      className="relative py-20 sm:py-28 px-4 sm:px-8 border-t border-[#252522]/10 dark:border-white/10 bg-[#F5F0E7] dark:bg-[#111317] bg-editorial-grain transition-colors duration-500 overflow-hidden"
-    >
-      {/* Subtle Ambient Atmosphere */}
-      <div className="pointer-events-none absolute top-1/4 right-1/4 w-[350px] sm:w-[600px] h-[300px] sm:h-[400px] bg-[#C7A052]/10 dark:bg-[#C7A052]/5 blur-[100px] sm:blur-[140px] rounded-full" />
-      <div className="pointer-events-none absolute bottom-1/4 left-1/4 w-[300px] sm:w-[500px] h-[250px] sm:h-[400px] bg-[#D9CBB7]/20 dark:bg-slate-800/10 blur-[90px] sm:blur-[130px] rounded-full" />
+    <figure className={`case-visual__screenshot ${className}`} inert={!active} style={index > 0 ? { opacity: `var(--case-screen-${index}, 0)` } : undefined}>
+      <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`Open full-size screenshot of ${screenshot.caption}`}>
+        <img src={url} alt={screenshot.alt} loading="lazy" decoding="async" />
+      </a>
+      {index === undefined && (
+        <figcaption className="case-visual__caption">{screenshot.caption}{screenshot.source && <span>{screenshot.source}</span>}</figcaption>
+      )}
+    </figure>
+  );
+}
 
-      <div className="max-w-7xl mx-auto relative z-10">
+function DemoScreens({ screenshots, stage }) {
+  const current = screenshots[stage];
+  return (
+    <div className="case-visual">
+      <div className="case-visual__screen-stack">
+        {screenshots.map((screenshot, index) => (
+          <DemoScreen key={screenshot.file} screenshot={screenshot} active={stage === index} index={index} />
+        ))}
+      </div>
+      <p className="case-visual__caption case-visual__stack-caption">
+        {current.caption}{current.source && <span>{current.source}</span>}
+      </p>
+      <DemoScreen screenshot={screenshots[0]} className="case-visual__first-screen" />
+    </div>
+  );
+}
 
-        {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 sm:mb-14 gap-6">
-          <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-full border border-[#C7A052]/40 bg-[#FAF7F2] dark:bg-[#191C22] text-xs font-mono text-[#252522] dark:text-[#E6E4DE] mb-3 sm:mb-4 shadow-xs">
-              <Sparkles className="w-3.5 h-3.5 text-[#C7A052] shrink-0" />
-              <span className="font-semibold uppercase tracking-wider">Project Portfolio</span>
-              <span className="text-[#252522]/30 dark:text-white/30">&bull;</span>
-              <span>Verified Engineering</span>
-            </div>
+export default function ProjectShowcase() {
+  const showcase = useRef(null);
+  const [active, setActive] = useState(0);
+  const activeProject = Math.floor(active / chapters.length);
 
-            <h2 className="text-3xl sm:text-5xl lg:text-6xl font-serif font-bold text-[#252522] dark:text-[#FAF7F2] tracking-tight">
-              Featured <span className="italic font-normal text-[#C7A052]">Projects</span>
-            </h2>
+  useEffect(() => {
+    const section = showcase.current;
+    const steps = [...section.querySelectorAll('.case-chapter')];
+    const mediaCases = [...section.querySelectorAll('[data-demo-screens]')].map((article) => ({
+      article,
+      visual: article.querySelector('.case-visual'),
+      firstStep: steps.indexOf(article.querySelector('.case-chapter')),
+      progress: [],
+    }));
+    const compactLayout = window.matchMedia('(max-width: 700px), (max-height: 620px)');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let frame = 0;
+    let current = 0;
 
-            <p className="text-sm sm:text-base lg:text-lg font-sans text-[#252522]/75 dark:text-[#E6E4DE]/75 mt-2.5 sm:mt-3 leading-relaxed">
-              Applied machine learning applications, browser-based AI classifiers, enterprise security analytics, and relational database systems.
-            </p>
+    function measure() {
+      frame = 0;
+      const readingLine = Math.min(275, Math.max(155, window.innerHeight * 0.33));
+      const tolerance = 10;
+      const offsets = steps.map((step) => readingLine - step.getBoundingClientRect().top);
+
+      if (compactLayout.matches && !reducedMotion.matches) {
+        for (const { visual, firstStep } of mediaCases) {
+          const pinnedTop = parseFloat(getComputedStyle(visual).top);
+          const previewLine = pinnedTop + visual.offsetHeight + 28;
+          for (let index = 0; index < chapters.length; index += 1) {
+            offsets[firstStep + index] += previewLine - readingLine;
+          }
+        }
+      }
+
+      let next = current;
+      while (next + 1 < steps.length && offsets[next + 1] >= tolerance) {
+        next += 1;
+      }
+      while (next > 0 && offsets[next] < -tolerance) {
+        next -= 1;
+      }
+
+      const fadeDistance = compactLayout.matches ? 112 : Math.min(140, window.innerHeight * 0.2);
+      for (const { article, firstStep, progress } of mediaCases) {
+        for (let index = 1; index < chapters.length; index += 1) {
+          const fraction = Math.max(0, Math.min(1, 0.5 + offsets[firstStep + index] / fadeDistance));
+          const opacity = fraction * fraction * (3 - 2 * fraction);
+          if (progress[index] === opacity) continue;
+          progress[index] = opacity;
+          article.style.setProperty(`--case-screen-${index}`, opacity);
+        }
+      }
+
+      if (next !== current) {
+        current = next;
+        setActive(current);
+      }
+    }
+
+    function onScroll() {
+      if (!frame) frame = requestAnimationFrame(measure);
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    reducedMotion.addEventListener('change', onScroll);
+    onScroll();
+
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      reducedMotion.removeEventListener('change', onScroll);
+    };
+  }, []);
+
+  return (
+    <section id="showcase" className="case-showcase" ref={showcase} aria-labelledby="case-showcase-title">
+      <div className="case-showcase__inner">
+        <header className="case-showcase__header">
+          <div>
+            <h2 id="case-showcase-title">Selected work</h2>
           </div>
+          <Link className="case-text-link" to="/projects">All projects <ArrowUpRight size={16} aria-hidden="true" /></Link>
+        </header>
+        <nav className="case-showcase__index" aria-label="Jump to a case study">
+          {projects.map(({ slug }, index) => (
+            <a key={slug} href={`#case-${slug}`} aria-current={index === activeProject ? 'location' : undefined}>
+              {stories[slug].name}
+            </a>
+          ))}
+        </nav>
 
-          {/* Category Filter Pills (Min 44px touch targets) */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                onClick={() => setActiveCategory(cat)}
-                className={`min-h-[44px] px-4 py-2 rounded-full text-xs font-mono transition-all whitespace-nowrap border flex items-center justify-center shrink-0 cursor-pointer ${
-                  activeCategory === cat
-                    ? 'border-[#252522] dark:border-white bg-[#252522] dark:bg-white text-[#F5F0E7] dark:text-[#111317] font-semibold shadow-xs'
-                    : 'border-[#252522]/15 dark:border-white/10 bg-[#FAF7F2] dark:bg-[#191C22] text-[#252522]/70 dark:text-[#E6E4DE]/70 hover:border-[#C7A052]'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Project Cards Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 lg:gap-10">
-          <AnimatePresence mode="popLayout">
-            {filteredProjects.map((project, idx) => (
-              <motion.article
-                key={project.slug}
-                layout
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-40px' }}
-                transition={{ duration: 0.5, delay: idx * 0.08 }}
-                className="group relative rounded-3xl p-6 sm:p-8 lg:p-10 border border-[#252522]/12 dark:border-white/10 bg-[#FAF7F2] dark:bg-[#191C22] shadow-editorial hover:shadow-editorial-hover transition-all duration-300 flex flex-col justify-between"
-              >
-                <div>
-                  {/* Top Meta Header */}
-                  <div className="flex items-center justify-between mb-5 sm:mb-6">
-                    <div className="flex items-center gap-2.5">
-                      <div className="p-2 rounded-xl bg-[#F5F0E7] dark:bg-[#121316] border border-[#252522]/10 dark:border-white/10 text-[#C7A052]">
-                        {getProjectIcon(project.category)}
-                      </div>
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-mono font-medium border border-[#C7A052]/30 bg-[#C7A052]/10 text-[#C7A052]">
-                        {project.category}
-                      </span>
-                    </div>
-
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider bg-[#252522]/5 dark:bg-white/5 text-[#252522]/70 dark:text-[#E6E4DE]/70 border border-[#252522]/10 dark:border-white/10">
-                      {project.badge}
-                    </span>
-                  </div>
-
-                  {/* Title & Subtitle */}
-                  <h3 className="text-xl sm:text-2xl lg:text-3xl font-serif font-bold text-[#252522] dark:text-[#FAF7F2] group-hover:text-[#C7A052] transition-colors leading-tight mb-1.5 sm:mb-2">
-                    <Link to={`/projects/${project.slug}`}>
-                      {project.title}
-                    </Link>
-                  </h3>
-
-                  <p className="text-xs sm:text-sm font-sans font-medium text-[#C7A052] mb-3 sm:mb-4">
-                    {project.subtitle}
-                  </p>
-
-                  {/* Summary / Description */}
-                  <p className="text-xs sm:text-sm font-sans text-[#252522]/80 dark:text-[#E6E4DE]/80 leading-relaxed mb-5 sm:mb-6">
-                    {project.summary}
-                  </p>
-
-                  {/* Technical Key Metrics Strip */}
-                  <div className="grid grid-cols-3 gap-2 p-3 sm:p-3.5 rounded-2xl bg-[#F5F0E7]/80 dark:bg-[#121316]/80 border border-[#252522]/8 dark:border-white/5 mb-5 sm:mb-6">
-                    {project.metrics.map((metric) => (
-                      <div key={metric.label} className="text-center overflow-hidden">
-                        <span className="block text-[9px] sm:text-[10px] font-mono text-[#252522]/50 dark:text-white/40 uppercase tracking-wider mb-0.5 truncate">
-                          {metric.label}
-                        </span>
-                        <span className="font-mono text-[11px] sm:text-xs font-bold text-[#252522] dark:text-[#FAF7F2] truncate block">
-                          {metric.value}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Technology Badges */}
-                  <div className="mb-6 sm:mb-8">
-                    <span className="block text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-[#252522]/60 dark:text-white/40 mb-2">
-                      Core Technology Stack
-                    </span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {project.technologies.slice(0, 5).map((tech) => (
-                        <span
-                          key={tech}
-                          className="px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-mono bg-[#F5F0E7] dark:bg-[#121316] border border-[#252522]/10 dark:border-white/10 text-[#252522] dark:text-[#E6E4DE]"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                      {project.technologies.length > 5 && (
-                        <span className="px-2 py-1 rounded-md text-[10px] font-mono text-[#C7A052]">
-                          +{project.technologies.length - 5} more
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Bottom Actions: View Details, GitHub & Live Demo Links */}
-                <div className="pt-5 sm:pt-6 border-t border-[#252522]/10 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
-                    {/* View Details Link */}
-                    <Link
-                      to={`/projects/${project.slug}`}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#252522] dark:bg-white text-[#F5F0E7] dark:text-[#111317] text-xs font-mono font-medium hover:bg-[#C7A052] dark:hover:bg-[#C7A052] dark:hover:text-white transition-colors"
-                    >
-                      <span>View Case Study</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
-
-                    {/* GitHub Link (if public) */}
-                    {project.links.github.isAvailable ? (
-                      <a
-                        href={project.links.github.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 px-3.5 py-2.5 min-h-[44px] rounded-xl border border-[#252522]/20 dark:border-white/20 hover:border-[#C7A052] text-xs font-mono text-[#252522] dark:text-[#E6E4DE] transition-colors"
-                      >
-                        <GithubIcon className="w-3.5 h-3.5" />
-                        <span>Code</span>
-                      </a>
-                    ) : (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-2 text-[11px] font-mono text-[#252522]/50 dark:text-white/40">
-                        <Lock className="w-3 h-3 text-[#C7A052]" />
-                        <span>{project.badge}</span>
-                      </span>
+        {projects.map((project, projectIndex) => {
+          const { slug, category, links } = project;
+          const story = stories[slug];
+          const stage = Math.min(2, Math.max(0, active - projectIndex * chapters.length));
+          return (
+            <article className="case-study" key={slug} id={`case-${slug}`} aria-labelledby={`case-title-${slug}`} data-demo-screens={story.screenshots ? '' : undefined}>
+              <div className="case-study__visual">
+                <p className="case-study__category">{category}</p>
+                <h3 id={`case-title-${slug}`}>{story.name}</h3>
+                {slug === firstDemoSlug && (
+                  <p className="case-scroll-hint"><ArrowDown size={15} aria-hidden="true" /> Scroll to see the demo screens</p>
+                )}
+                {story.screenshots && <DemoScreens screenshots={story.screenshots} stage={stage} />}
+              </div>
+              <div className="case-study__reading">
+                {chapters.map(([label, key], chapterIndex) => (
+                  <section key={key} className="case-chapter" data-current={stage === chapterIndex ? 'true' : undefined} aria-labelledby={`case-${slug}-${key}`}>
+                    <h4 id={`case-${slug}-${key}`}>{label}</h4>
+                    <p>{story[key]}</p>
+                    {story.screenshots && chapterIndex > 0 && (
+                      <DemoScreen screenshot={story.screenshots[chapterIndex]} className="case-visual__inline-screen" />
                     )}
-
-                    {/* Live Demo Link (Featured for EcoSort, or explicit status label) */}
-                    {project.links.liveDemo.isAvailable ? (
-                      <a
-                        href={project.links.liveDemo.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2.5 min-h-[44px] rounded-xl border border-[#C7A052] bg-[#C7A052]/10 hover:bg-[#C7A052] hover:text-white text-xs font-mono font-medium text-[#C7A052] transition-colors shadow-xs"
-                      >
-                        <ExternalLink className="w-3.5 h-3.5" />
-                        <span>Live Demo</span>
-                      </a>
-                    ) : (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-2 text-[11px] font-mono text-[#252522]/50 dark:text-[#E6E4DE]/50 select-none">
-                        <span className="w-1.5 h-1.5 rounded-full bg-slate-400 dark:bg-slate-500" />
-                        <span>No public live demo</span>
-                      </span>
+                    {key === 'works' && (
+                      <>
+                        <ul className="case-study__stack" aria-label="Technologies">
+                          {project.technologies.slice(0, 5).map((technology) => <li key={technology}>{technology}</li>)}
+                        </ul>
+                        {slug === 'lung-cancer-prediction' && <p className="case-study__note">Educational demo. It has no clinical validation.</p>}
+                        {slug === 'insider-threat-detection' && <p className="case-study__note">Private internship project. Evaluated with simulated workloads.</p>}
+                        <div className="case-study__links">
+                          <Link className="case-button" to={`/projects/${slug}`}>Full case study <ArrowRight size={15} aria-hidden="true" /></Link>
+                          {links.liveDemo.isAvailable && <a className="case-text-link" href={links.liveDemo.url} target="_blank" rel="noopener noreferrer">Live demo <ArrowUpRight size={15} aria-hidden="true" /></a>}
+                          {links.github.isAvailable && <a className="case-text-link" href={links.github.url} target="_blank" rel="noopener noreferrer">Code <ArrowUpRight size={15} aria-hidden="true" /></a>}
+                        </div>
+                      </>
                     )}
-                  </div>
-
-                  <span className="text-[10px] sm:text-[11px] font-mono text-[#252522]/40 dark:text-white/40">
-                    Verified
-                  </span>
-                </div>
-
-              </motion.article>
-            ))}
-          </AnimatePresence>
-        </div>
-
-        {/* Explore All Projects Link Banner */}
-        <div className="mt-12 text-center">
-          <Link
-            to="/projects"
-            className="inline-flex items-center gap-2 px-6 py-3 min-h-[44px] rounded-full border border-[#C7A052] bg-[#FAF7F2] dark:bg-[#191C22] text-xs font-mono font-medium text-[#252522] dark:text-[#E6E4DE] hover:bg-[#C7A052] hover:text-white dark:hover:bg-[#C7A052] dark:hover:text-white transition-all shadow-xs"
-          >
-            <span>Explore Complete Projects Portfolio &amp; Future Work</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-
+                  </section>
+                ))}
+              </div>
+            </article>
+          );
+        })}
       </div>
     </section>
   );

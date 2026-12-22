@@ -7,15 +7,21 @@ import { useLocation } from 'react-router-dom';
  * Automatically resets scroll position to top when navigating between routes.
  */
 export default function ScrollToTop() {
-  const { pathname } = useLocation();
+  const location = useLocation();
 
   useEffect(() => {
+    const { hash } = location;
+    const anchor = hash && document.getElementById(hash.slice(1));
+    if (anchor) {
+      anchor.scrollIntoView({ behavior: 'instant' });
+      return;
+    }
     window.scrollTo({
       top: 0,
       left: 0,
       behavior: 'instant',
     });
-  }, [pathname]);
+  }, [location]);
 
   return null;
 }
