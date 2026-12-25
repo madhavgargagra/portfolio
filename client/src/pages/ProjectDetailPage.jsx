@@ -34,6 +34,16 @@ export default function ProjectDetailPage() {
         </header>
         {project && (
           <>
+            {project.caseStudyHighlights && (
+              <dl className="folio-project-highlights">
+                {project.caseStudyHighlights.map(({ label, text }) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{text}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
             {cover && (
               <figure className="folio-detail-image">
                 <img src={getScreenshotUrl(cover.file)} alt={cover.alt} width="1274" height="717" />

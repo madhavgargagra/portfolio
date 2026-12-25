@@ -553,6 +553,16 @@ html.dark {
 }
 .folio-record-group + .folio-record-group { margin-top: clamp(24px, 5vw, 60px); }
 .folio-detail-image { margin-bottom: clamp(28px, 6vw, 74px); }
+.folio-project-highlights {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem 1.5rem;
+  margin-bottom: clamp(24px, 4vw, 46px);
+  padding-block: 1rem;
+  border-block: 1px solid var(--folio-line);
+}
+.folio-project-highlights dt { font-weight: 700; }
+.folio-project-highlights dd { margin-top: 0.35rem; color: var(--folio-muted); line-height: 1.55; }
 .folio-detail-image img { width: 100%; display: block; }
 .folio-detail-image figcaption { color: var(--folio-muted); font-size: 0.84rem; padding-top: 9px; }
 .folio-detail-summary { border-block: 1px solid var(--folio-line); padding-block: 16px; }
@@ -637,6 +647,7 @@ html.dark {
   .folio-home-contact { gap: 0.75rem; }
   .folio-credential { grid-template-columns: minmax(0, 1fr); }
   .folio-credential small { margin-bottom: 0; }
+  .folio-project-highlights { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 400px) {

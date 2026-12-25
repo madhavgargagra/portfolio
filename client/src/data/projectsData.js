@@ -60,6 +60,11 @@ export const projectsData = [
       },
     ],
     role: 'Full-Stack Developer & ML Integrator (Project Architect)',
+    caseStudyHighlights: [
+      { label: 'My contribution', text: 'I built the scanner interface and integrated MobileNet v2 through TensorFlow.js for camera and uploaded photos.' },
+      { label: 'Why it runs in the browser', text: 'Keeping inference on the device lets EcoSort offer sorting guidance without sending photos to a server.' },
+      { label: 'Checked on the live demo', text: 'The scanner found Plastic Bottle by name, and the Speed Quiz opened with four bin choices.' },
+    ],
     disclaimer: null,
     metrics: [
       { label: 'Inference', value: 'Client-Side TF.js' },

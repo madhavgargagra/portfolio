@@ -13,6 +13,7 @@
  */
 
 const env = (typeof import.meta !== 'undefined' && import.meta.env) ? import.meta.env : (typeof process !== 'undefined' && process.env ? process.env : {});
+const assetBaseUrl = env.BASE_URL || '/';
 
 export const API_BASE_URL =
   env.VITE_API_BASE_URL ||
@@ -27,6 +28,6 @@ export const getApiUrl = (endpoint = '') => {
 export const API_ENDPOINTS = {
   health: getApiUrl('/api/health'),
   contact: getApiUrl('/api/contact'),
-  resumePdf: getApiUrl('/public/resumes/madhav-garg-resume.pdf'),
-  resumeDocx: getApiUrl('/public/resumes/madhav-garg-resume.docx'),
+  resumePdf: `${assetBaseUrl}resumes/madhav-garg-resume.pdf`,
+  resumeDocx: `${assetBaseUrl}resumes/madhav-garg-resume.docx`,
 };
